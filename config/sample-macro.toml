@@ -1,4 +1,15 @@
-id = "hello-world"
+# Sample Phantom macro (schema v1).
+#
+# To use it, copy this file into your macros directory under the macro's id:
+#   mkdir -p ~/.config/phantom/macros
+#   cp config/sample-macro.toml ~/.config/phantom/macros/4e3c8ac8-6d1d-4f03-b259-c44a09c9a6d6.toml
+#
+# The file name must match the `id` below. This sample has no recording
+# attached; record input for it in the app (Record button in the editor)
+# before testing or triggering it.
+
+schema_version = 1
+id = "4e3c8ac8-6d1d-4f03-b259-c44a09c9a6d6"
 name = "Hello World"
 enabled = true
 
@@ -6,6 +17,5 @@ enabled = true
 type = "hotkey"
 keys = "ctrl+shift+h"
 
-[[actions]]
-type = "keystroke"
-text = "Hello from Phantom!"
+created_at = 2026-12-15T00:00:00Z
+updated_at = 2026-12-15T00:00:00Z

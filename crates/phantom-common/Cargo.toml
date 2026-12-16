@@ -6,5 +6,10 @@ license.workspace = true
 
 [dependencies]
 serde = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+croner = { workspace = true }
+
+[dev-dependencies]
 serde_json = { workspace = true }
-anyhow = { workspace = true }

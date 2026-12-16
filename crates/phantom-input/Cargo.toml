@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = { workspace = true }
+libc = "0.2"
+
 [dependencies]
-anyhow = { workspace = true }
 thiserror = { workspace = true }
+phantom-common = { path = "../phantom-common" }

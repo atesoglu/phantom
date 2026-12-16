@@ -7,11 +7,8 @@ license.workspace = true
 [dependencies]
 phantom-common = { path = "../phantom-common" }
 phantom-core = { path = "../phantom-core" }
+phantom-input = { path = "../phantom-input" }
 gtk4 = { workspace = true }
 libadwaita = { workspace = true }
 glib = { workspace = true }
-anyhow = { workspace = true }
-serde_json = { workspace = true }
-
-[target.'cfg(target_os = "linux")'.dependencies]
-evdev = "0.12"
+chrono = { workspace = true }

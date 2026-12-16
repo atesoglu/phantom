@@ -8,4 +8,6 @@ license.workspace = true
 phantom-common = { path = "../phantom-common" }
 serde = { workspace = true }
 toml = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
 anyhow = { workspace = true }
