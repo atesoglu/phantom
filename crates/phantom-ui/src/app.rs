@@ -213,21 +213,17 @@ pub fn build_window(app: &libadwaita::Application) -> libadwaita::ApplicationWin
                 let refresh_sidebar = refresh_sidebar.clone();
                 let editor_cell = editor_cell.clone();
                 let toast = toast.clone();
-                move |recording: Recording| {
+                move |recording: Recording| -> Result<(), String> {
                     let saved = match store.save_recording(&recording) {
                         Ok(saved) => saved,
-                        Err(e) => {
-                            toast.add_toast(libadwaita::Toast::new(&format!("{e:#}")));
-                            return;
-                        }
+                        Err(e) => return Err(format!("{e:#}")),
                     };
                     let old_recording_id = {
                         let mut list = macros_cell.borrow_mut();
                         let Some(index) = list.iter().position(|m| m.id == target_id) else {
                             drop(list);
-                            toast.add_toast(libadwaita::Toast::new("Macro no longer exists"));
                             let _ = store.delete_recording(&saved.id);
-                            return;
+                            return Err("Macro no longer exists".to_string());
                         };
                         let old_id = list[index].recording.map(|r| r.id);
                         let mut candidate = list[index].clone();
@@ -239,9 +235,8 @@ pub fn build_window(app: &libadwaita::Application) -> libadwaita::ApplicationWin
                             }
                             Err(e) => {
                                 drop(list);
-                                toast.add_toast(libadwaita::Toast::new(&format!("{e:#}")));
                                 let _ = store.delete_recording(&saved.id);
-                                return;
+                                return Err(format!("{e:#}"));
                             }
                         }
                     };
@@ -263,6 +258,7 @@ pub fn build_window(app: &libadwaita::Application) -> libadwaita::ApplicationWin
                         }
                     }
                     toast.add_toast(libadwaita::Toast::new("Recording attached"));
+                    Ok(())
                 }
             };
             let on_recording = {
@@ -450,6 +446,7 @@ pub fn build_window(app: &libadwaita::Application) -> libadwaita::ApplicationWin
                             .cloned();
                         if let Some(rec) = existing {
                             if rec.is_recording() {
+                                rec.focus();
                                 rec.stop_capture();
                             } else if permissions.can_capture() {
                                 rec.focus();

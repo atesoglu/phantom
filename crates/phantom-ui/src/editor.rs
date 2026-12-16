@@ -336,16 +336,29 @@ impl Editor {
             return;
         }
         let kind = TriggerKind::from_index(self.trigger_combo.selected());
+        let Some(current) = self.current.borrow().clone() else {
+            self.sync_trigger_display(kind, false);
+            return;
+        };
+        if current.trigger.is_some() {
+            let previous_kind = TriggerKind::from_trigger(current.trigger.as_ref());
+            let previous_text = trigger_text(current.trigger.as_ref());
+            let mut updated = current;
+            updated.trigger = None;
+            if !self.commit(updated) {
+                // Persisting None failed: restore the previous trigger's
+                // combo/text/display so the UI still matches disk and engine.
+                self.updating.set(true);
+                self.trigger_combo.set_selected(previous_kind.index());
+                self.trigger_value.set_text(&previous_text);
+                self.updating.set(false);
+                self.sync_trigger_display(previous_kind, true);
+                return;
+            }
+        }
         self.updating.set(true);
         self.trigger_value.set_text("");
         self.updating.set(false);
-        if let Some(current) = self.current.borrow().clone() {
-            if current.trigger.is_some() {
-                let mut updated = current;
-                updated.trigger = None;
-                let _ = self.commit(updated);
-            }
-        }
         self.sync_trigger_display(kind, false);
     }
 
@@ -454,11 +467,7 @@ impl Editor {
         self.name_row.set_text(&macro_.name);
 
         let kind = TriggerKind::from_trigger(macro_.trigger.as_ref());
-        let text = match &macro_.trigger {
-            Some(Trigger::Hotkey { keys }) => keys.as_str().to_string(),
-            Some(Trigger::Schedule { cron }) => cron.as_str().to_string(),
-            None => String::new(),
-        };
+        let text = trigger_text(macro_.trigger.as_ref());
         self.trigger_combo.set_sensitive(true);
         self.trigger_combo.set_selected(kind.index());
         self.trigger_value.set_title(kind.row_state().1);
@@ -523,6 +532,14 @@ fn name_error(name: &str) -> Option<String> {
         Some(format!("Name cannot exceed {MAX_NAME_CHARS} characters"))
     } else {
         None
+    }
+}
+
+fn trigger_text(trigger: Option<&Trigger>) -> String {
+    match trigger {
+        Some(Trigger::Hotkey { keys }) => keys.as_str().to_string(),
+        Some(Trigger::Schedule { cron }) => cron.as_str().to_string(),
+        None => String::new(),
     }
 }
 
@@ -713,5 +730,18 @@ mod tests {
         let bad = trigger_preview(TriggerKind::Schedule, "not cron", true);
         assert!(bad.is_error);
         assert!(bad.text.to_lowercase().contains("cron"), "{:?}", bad);
+    }
+
+    #[test]
+    fn trigger_text_recovers_committed_values() {
+        let hotkey = Trigger::Hotkey {
+            keys: KeyChord::parse("ctrl+shift+h").unwrap(),
+        };
+        let schedule = Trigger::Schedule {
+            cron: CronExpr::parse("0 9 * * 1-5").unwrap(),
+        };
+        assert_eq!(trigger_text(Some(&hotkey)), "ctrl+shift+h");
+        assert_eq!(trigger_text(Some(&schedule)), "0 9 * * 1-5");
+        assert_eq!(trigger_text(None), "");
     }
 }

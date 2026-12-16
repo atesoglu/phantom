@@ -31,20 +31,21 @@ pub struct Recorder {
     started_at: RefCell<Option<Instant>>,
     capturing: Cell<bool>,
     closed: Cell<bool>,
-    on_use: Rc<dyn Fn(Recording)>,
+    on_use: Rc<dyn Fn(Recording) -> Result<(), String>>,
     /// Called when capture starts (returns false if playback is active) and
     /// when capture ends. Keeps engine recording/playback mutually exclusive.
     on_recording: Rc<dyn Fn(bool) -> bool>,
 }
 
 /// Present the recorder dialog. `on_use` is called with the finished
-/// recording if the user chooses "Use recording". `on_recording` claims or
-/// releases the engine's recording state, returning false if capture cannot
-/// start (for example while a macro is replaying).
+/// recording if the user chooses "Use recording"; it returns `Err` when the
+/// recording could not be attached, keeping the preview open for retry.
+/// `on_recording` claims or releases the engine's recording state, returning
+/// false if capture cannot start (for example while a macro is replaying).
 pub fn present(
     parent: &libadwaita::ApplicationWindow,
     toast: &libadwaita::ToastOverlay,
-    on_use: impl Fn(Recording) + 'static,
+    on_use: impl Fn(Recording) -> Result<(), String> + 'static,
     on_recording: impl Fn(bool) -> bool + 'static,
 ) -> Rc<Recorder> {
     let dialog = libadwaita::Dialog::builder()
@@ -332,8 +333,16 @@ impl Recorder {
             return;
         }
         let recording = Recording::new(self.events.borrow().clone());
-        (self.on_use)(recording);
-        self.dialog.close();
+        match (self.on_use)(recording) {
+            Ok(()) => {
+                self.dialog.close();
+            }
+            Err(e) => {
+                // Keep the preview and captured events so the user can retry
+                // or discard instead of losing the recording on a save error.
+                self.toast.add_toast(libadwaita::Toast::new(&e));
+            }
+        }
     }
 
     fn spawn_poller(
