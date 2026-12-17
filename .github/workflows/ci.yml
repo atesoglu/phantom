@@ -12,9 +12,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
+        # Fedora splits the Rust toolchain: rustfmt and clippy are separate
+        # packages from rust/cargo, so cargo fmt/clippy fail without them.
         run: >
           dnf install -y
-          rust cargo gcc
+          rust cargo rustfmt clippy gcc
           gtk4-devel libadwaita-devel
 
       - name: Check formatting
