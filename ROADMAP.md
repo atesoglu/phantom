@@ -12,6 +12,7 @@ schedule while the app is open. No background service.
       per-file error isolation
 - [x] libadwaita macro manager UI (adaptive list/detail, recorder dialog)
 - [x] README/build instructions; Meson skeleton retired in favour of Cargo
+- [x] Desktop entry + app icon for development installs
 - [x] CI (fmt, build, test, clippy)
 
 ## Phase 1 — Core engine

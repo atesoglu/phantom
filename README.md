@@ -59,6 +59,14 @@ cargo fmt --all -- --check
 ./target/debug/phantom-ui
 ```
 
+GNOME Shell resolves the app icon through the app ID, so a bare `cargo run`
+shows a generic icon. Install the desktop entry and icon for the current user:
+
+```sh
+./scripts/install-user.sh            # desktop entry + icon; launcher uses the built binary
+./scripts/install-user.sh uninstall  # remove them again
+```
+
 CI runs the same commands on every push/PR (`.github/workflows/ci.yml`).
 
 ## Storage

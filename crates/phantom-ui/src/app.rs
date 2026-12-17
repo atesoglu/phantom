@@ -27,6 +27,9 @@ pub fn build_window(app: &libadwaita::Application) -> libadwaita::ApplicationWin
         .default_width(960)
         .default_height(680)
         .build();
+    // Wayland resolves the app icon from the installed desktop entry; the icon
+    // name also covers X11 and other compositors.
+    window.set_icon_name(Some("dev.atesoglu.phantom"));
 
     let toast = libadwaita::ToastOverlay::new();
     let store = Arc::new(MacroStore::new(None));

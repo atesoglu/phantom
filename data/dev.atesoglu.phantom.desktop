@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Phantom
+GenericName=Macro Manager
+Comment=Record and replay keyboard and mouse macros
+Exec=phantom-ui
+Icon=dev.atesoglu.phantom
+Terminal=false
+Categories=Utility;
+Keywords=macro;keyboard;mouse;automation;recorder;
+StartupNotify=true
+StartupWMClass=dev.atesoglu.phantom
